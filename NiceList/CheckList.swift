@@ -19,22 +19,6 @@ struct CheckList: Identifiable, Codable {
         func encode(to encoder: any Encoder) throws { try id.encode(to: encoder) }
     }
 
-    /// Recalculates the `index` property for each item in `items`. Note that this makes like a bajillion copies.
-    ///
-    mutating func reindexCheckList() {
-        var currIndex = 0
-        func reindex(items: inout [CheckItem]) {
-            for (index, item) in items.enumerated() {
-                var itemCopy = item
-                itemCopy.index = currIndex
-                currIndex += 1
-                reindex(items: &itemCopy.childItems)
-                items[index] = itemCopy
-            }
-        }
-        reindex(items: &items)
-    }
-
     static let example = CheckList(name: "Example", items: [
         .init(title: "Regulator", childItems: [
             "Tank mouth was dried",
@@ -59,18 +43,51 @@ struct CheckList: Identifiable, Codable {
 }
 
 struct CheckListContainer: Codable {
-    var id: CheckList.ID { checkList.id }
-    var checkList: CheckList
+    var id: CheckList.ID { template.id }
+    var template: CheckList
     var filledInstances: [FilledCheckList] = []
 
+    func createFillable() -> FillableCheckList { .init(fillDate: .now, template: template) }
+}
+
+struct FillableCheckList {
+    var fillDate: Date
+    let template: CheckList // for reference
+    var items: [CheckItem]
+
+    init(fillDate: Date, template: CheckList) {
+        self.fillDate = fillDate
+        self.template = template
+        self.items = template.items
+    }
+
+    init?(template: CheckList, filled: FilledCheckList) {
+        self.fillDate = filled.fillDate
+        self.template = template
+        self.items = template.items
+
+        var currIndex = 0
+        func reindex(items: inout [CheckItem]) {
+            for (index, item) in items.enumerated() where currIndex < filled.checks.count {
+                var itemCopy = item
+                itemCopy.completed = filled.checks[currIndex]
+                currIndex += 1
+                reindex(items: &itemCopy.childItems)
+                items[index] = itemCopy
+            }
+        }
+        reindex(items: &items)
+
+        if currIndex >= filled.checks.count { return nil }
+    }
+
     func createFilledInstance() -> FilledCheckList {
-        guard !checkList.items.isEmpty else { return .init(fillDate: .now, checks: []) }
-        var queue: [CheckItem] = checkList.items
+        guard !items.isEmpty else { return .init(fillDate: .now, checks: []) }
+        var queue: [CheckItem] = items
         var cursor: Int = 0
         while cursor < queue.count { queue.append(contentsOf: queue[cursor].childItems); cursor += 1 }
-        let totalItemCount = cursor
 
-        return .init(fillDate: .now, checks: .init(repeating: false, count: totalItemCount))
+        return .init(fillDate: .now, checks: queue.map { $0.completed })
     }
 }
 
@@ -82,19 +99,22 @@ struct FilledCheckList: Codable {
 struct CheckItem: Codable, ExpressibleByStringLiteral {
     typealias StringLiteralType = String
 
+    /// If this check item is completed or not
+    var completed: Bool
     /// The title of the checlist item
     var title: String
-    /// The index of the checklist item in the checklist (not in the group that it's in)
-    var index: Int = -1
     /// The child checklist items under this one
-    var childItems: [CheckItem] = []
+    var childItems: [CheckItem]
 
-    init(title: String, childItems: [CheckItem] = []) {
+    init(completed: Bool = false, title: String, childItems: [CheckItem] = []) {
+        self.completed = false
         self.title = title
         self.childItems = childItems
     }
 
     init(stringLiteral value: String) {
+        self.completed = false
         self.title = value
+        self.childItems = []
     }
 }
