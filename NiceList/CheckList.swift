@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct CheckList: Identifiable, Codable {
+struct CheckList: Identifiable, Codable, Hashable {
     var name: String
     var id: CheckListID = .init()
     var items: [CheckItem]
@@ -18,6 +18,8 @@ struct CheckList: Identifiable, Codable {
         init(from decoder: any Decoder) throws { id = try UUID(from: decoder) }
         func encode(to encoder: any Encoder) throws { try id.encode(to: encoder) }
     }
+
+    static func empty() -> CheckList { CheckList(name: "Untitled Checklist", items: ["Untitled Item"]) }
 
     static let example = CheckList(name: "Example", items: [
         .init(title: "Regulator", childItems: [
@@ -50,7 +52,7 @@ struct CheckListContainer: Codable {
     func createFillable() -> FillableCheckList { .init(fillDate: .now, template: template) }
 }
 
-struct FillableCheckList {
+struct FillableCheckList: Hashable {
     var fillDate: Date
     let template: CheckList // for reference
     var items: [CheckItem]
@@ -96,7 +98,7 @@ struct FilledCheckList: Codable {
     var checks: [Bool]
 }
 
-struct CheckItem: Codable, ExpressibleByStringLiteral {
+struct CheckItem: Codable, ExpressibleByStringLiteral, Hashable {
     typealias StringLiteralType = String
 
     /// If this check item is completed or not
