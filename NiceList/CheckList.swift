@@ -19,9 +19,20 @@ struct CheckList: Identifiable, Codable {
         func encode(to encoder: any Encoder) throws { try id.encode(to: encoder) }
     }
 
-    /// Recalculates the `index` property for each item in `items`
-    func reindexCheckList() {
-        // TODO: implement this
+    /// Recalculates the `index` property for each item in `items`. Note that this makes like a bajillion copies.
+    ///
+    mutating func reindexCheckList() {
+        var currIndex = 0
+        func reindex(items: inout [CheckItem]) {
+            for (index, item) in items.enumerated() {
+                var itemCopy = item
+                itemCopy.index = currIndex
+                currIndex += 1
+                reindex(items: &itemCopy.childItems)
+                items[index] = itemCopy
+            }
+        }
+        reindex(items: &items)
     }
 
     static let example = CheckList(name: "Example", items: [
@@ -51,6 +62,16 @@ struct CheckListContainer: Codable {
     var id: CheckList.ID { checkList.id }
     var checkList: CheckList
     var filledInstances: [FilledCheckList] = []
+
+    func createFilledInstance() -> FilledCheckList {
+        guard !checkList.items.isEmpty else { return .init(fillDate: .now, checks: []) }
+        var queue: [CheckItem] = checkList.items
+        var cursor: Int = 0
+        while cursor < queue.count { queue.append(contentsOf: queue[cursor].childItems); cursor += 1 }
+        let totalItemCount = cursor
+
+        return .init(fillDate: .now, checks: .init(repeating: false, count: totalItemCount))
+    }
 }
 
 struct FilledCheckList: Codable {
@@ -69,7 +90,6 @@ struct CheckItem: Codable, ExpressibleByStringLiteral {
     var childItems: [CheckItem] = []
 
     init(title: String, childItems: [CheckItem] = []) {
-        self.completed = completed
         self.title = title
         self.childItems = childItems
     }

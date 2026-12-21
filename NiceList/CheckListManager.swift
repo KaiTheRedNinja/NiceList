@@ -10,5 +10,4 @@ import SwiftUI
 @Observable
 class CheckListManager {
     var checkLists: [CheckList] = []
-    var 
 }
