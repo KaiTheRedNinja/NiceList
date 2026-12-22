@@ -58,6 +58,14 @@ struct ContentView: View {
                 Text("Select a checklist")
             }
         }
+        .onAppear {
+            manager.load()
+            if let first = manager.containers.first { selectedChecklistID = .create(id: first.id) }
+        }
+        .onDisappear {
+            // TODO: save every few sec/mins too
+            manager.save()
+        }
     }
 
     enum MainPage {
