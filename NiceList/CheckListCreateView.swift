@@ -22,7 +22,9 @@ struct CheckListCreateView: View {
             }
 
             Section {
-
+                ForEach(indicesOf: checkList.items) { index in
+                    CheckListItemView(item: $checkList.items[index])
+                }
             } footer: {
                 Button {
                     checkList.items.append(.init(title: "Untitled Item"))
@@ -49,12 +51,13 @@ struct CheckListItemView: View {
                             newChildElement()
                         }
                 }
-            }
-            DisclosureGroup(isExpanded: $expanded) {
-                itemLabel
-            } label: {
-                ForEach(item.childItems.enumerated(), id: \.offset) { (index, _) in
-                    CheckListItemView(item: $item.childItems[index])
+            } else {
+                DisclosureGroup(isExpanded: $expanded) {
+                    itemLabel
+                } label: {
+                    ForEach(indicesOf: item.childItems) { index in
+                        CheckListItemView(item: $item.childItems[index])
+                    }
                 }
             }
         }
