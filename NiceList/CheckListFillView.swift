@@ -8,12 +8,12 @@
 import SwiftUI
 
 struct CheckListFillView: View {
-    @State var fillable: FillableCheckList
+    @Binding var fillable: FillableCheckList
 
     var body: some View {
         List {
-            ForEach(indicesOf: fillable.items) { index in
-                CheckListFillItemView(item: $fillable.items[index])
+            ForEach(indicesOf: fillable.template.items) { index in
+                CheckListFillItemView(item: $fillable.template.items[index])
             }
         }
         .navigationTitle(fillable.template.name)

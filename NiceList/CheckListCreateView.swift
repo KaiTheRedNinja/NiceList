@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct CheckListCreateView: View {
-    @State var checkList: CheckList = .empty()
+    @Binding var checkList: CheckList
 
     var body: some View {
         List {

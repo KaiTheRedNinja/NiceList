@@ -44,29 +44,31 @@ struct CheckList: Identifiable, Codable, Hashable {
     ])
 }
 
-struct CheckListContainer: Codable {
+class CheckListContainer: Identifiable, Codable {
     var id: CheckList.ID { template.id }
     var template: CheckList
-    var filledInstances: [FilledCheckList] = []
+    var filledInstances: [FilledCheckList]
+
+    init(template: CheckList, filledInstances: [FilledCheckList] = []) {
+        self.template = template
+        self.filledInstances = filledInstances
+    }
 
     func createFillable() -> FillableCheckList { .init(fillDate: .now, template: template) }
 }
 
 struct FillableCheckList: Hashable {
     var fillDate: Date
-    let template: CheckList // for reference
-    var items: [CheckItem]
+    var template: CheckList // for reference
 
     init(fillDate: Date, template: CheckList) {
         self.fillDate = fillDate
         self.template = template
-        self.items = template.items
     }
 
     init?(template: CheckList, filled: FilledCheckList) {
         self.fillDate = filled.fillDate
         self.template = template
-        self.items = template.items
 
         var currIndex = 0
         func reindex(items: inout [CheckItem]) {
@@ -78,14 +80,14 @@ struct FillableCheckList: Hashable {
                 items[index] = itemCopy
             }
         }
-        reindex(items: &items)
+        reindex(items: &self.template.items)
 
         if currIndex >= filled.checks.count { return nil }
     }
 
     func createFilledInstance() -> FilledCheckList {
-        guard !items.isEmpty else { return .init(fillDate: .now, checks: []) }
-        var queue: [CheckItem] = items
+        guard !template.items.isEmpty else { return .init(fillDate: .now, checks: []) }
+        var queue: [CheckItem] = template.items
         var cursor: Int = 0
         while cursor < queue.count { queue.append(contentsOf: queue[cursor].childItems); cursor += 1 }
 

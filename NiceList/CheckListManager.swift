@@ -9,5 +9,12 @@ import SwiftUI
 
 @Observable
 class CheckListManager {
-    var checkLists: [CheckList] = []
+    var containers: [CheckListContainer] = []
+
+    func createEmptyChecklist() -> CheckList.CheckListID {
+        let empty = CheckList.empty()
+        let container = CheckListContainer(template: empty)
+        containers.append(container)
+        return empty.id
+    }
 }
