@@ -100,8 +100,10 @@ struct FilledCheckList: Codable {
     var checks: [Bool]
 }
 
-struct CheckItem: Codable, ExpressibleByStringLiteral, Hashable {
+struct CheckItem: Identifiable, Codable, ExpressibleByStringLiteral, Hashable {
     typealias StringLiteralType = String
+
+    var id: CheckItemID = .init()
 
     /// If this check item is completed or not
     var completed: Bool
@@ -109,6 +111,13 @@ struct CheckItem: Codable, ExpressibleByStringLiteral, Hashable {
     var title: String
     /// The child checklist items under this one
     var childItems: [CheckItem]
+
+    struct CheckItemID: Hashable, Codable {
+        private var id: UUID = .init()
+        init() {}
+        init(from decoder: any Decoder) throws { id = try UUID(from: decoder) }
+        func encode(to encoder: any Encoder) throws { try id.encode(to: encoder) }
+    }
 
     init(completed: Bool = false, title: String, childItems: [CheckItem] = []) {
         self.completed = false

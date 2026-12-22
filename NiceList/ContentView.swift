@@ -11,15 +11,17 @@ struct ContentView: View {
             List {
                 Section {
                     ForEach(manager.containers) { container in
-                        HStack {
-                            Text(container.template.name)
-                            Spacer()
-                            Text("\(container.filledInstances.count)")
-                                .foregroundStyle(.secondary)
+                        Button {
+                            selectedChecklistID = .create(id: container.id)
+                        } label: {
+                            HStack {
+                                Text(container.template.name)
+                                Spacer()
+                                Text("\(container.filledInstances.count)")
+                                    .foregroundStyle(.secondary)
+                            }
                         }
-                        .onTapGesture {
-                            selectedChecklistID = .fill(id: container.id)
-                        }
+                        .buttonStyle(.plain)
                     }
 
                     if manager.containers.isEmpty {
@@ -32,7 +34,8 @@ struct ContentView: View {
                     selectedChecklistID = .create(id: manager.createEmptyChecklist())
                 } label: {
                     Image(systemName: "plus")
-                        .frame(maxWidth: .infinity)
+                        .frame(minWidth: 30, maxWidth: .infinity)
+                        .frame(height: 30)
                 }
                 .padding(10)
             }
