@@ -57,7 +57,9 @@ struct CheckItem: Identifiable, Codable, ExpressibleByStringLiteral, Hashable {
     /// The title of the checlist item
     var title: String
     /// The child checklist items under this one, if any.
-    var childItems: [CheckItem]?
+    private(set) var childItems: [CheckItem]?
+
+    var hasChildren: Bool { childItems?.count ?? 0 > 0 }
 
     struct CheckItemID: Hashable, Codable {
         private var id: UUID = .init()
@@ -76,5 +78,10 @@ struct CheckItem: Identifiable, Codable, ExpressibleByStringLiteral, Hashable {
         self.completed = false
         self.title = value
         self.childItems = []
+    }
+
+    mutating func addChild(_ newChild: CheckItem) {
+        if childItems == nil { childItems = [] }
+        childItems!.append(newChild)
     }
 }

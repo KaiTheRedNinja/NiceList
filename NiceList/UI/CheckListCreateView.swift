@@ -19,11 +19,7 @@ struct CheckListCreateView: View {
                     .textFieldStyle(.roundedBorder)
             }
         } rows: {
-            ForEach($checkList.items) { $topLevelItem in
-                OutlineGroup($topLevelItem, children: \.childItems) { $item in
-                    TableRow($item)
-                }
-            }
+            TableRowOutlineGroup(root: $checkList.items, children: \.childItems)
         }
 
         List {
@@ -98,8 +94,8 @@ struct CheckListItemView: View {
                 .foregroundStyle(Color.accentColor)
                 .opacity(hovering ? 1 : 0)
                 .overlay {
-                    if !hovering && item.childItems.count > 0 {
-                        Text("\(item.childItems.count)")
+                    if !hovering && (item.childItems?.count ?? 0) > 0 {
+                        Text("\(item.childItems!.count)")
                             .minimumScaleFactor(0.5)
                     }
                 }
@@ -112,7 +108,7 @@ struct CheckListItemView: View {
                         expanded.toggle()
                     }
                 }
-                .opacity(item.childItems.isEmpty ? 0 : 1)
+                .opacity((item.childItems?.isEmpty ?? true) ? 0 : 1)
         }
         .listRowSeparator(.hidden)
         .onHover(perform: { hovering = $0 })
@@ -121,7 +117,7 @@ struct CheckListItemView: View {
                 delete()
             }
         }
-        .onAppear { expanded = !item.childItems.isEmpty }
+        .onAppear { expanded = item.hasChildren }
 
         if expanded {
             ForEach($item.childItems) { $child in
@@ -135,9 +131,36 @@ struct CheckListItemView: View {
     }
 
     func newChildElement() {
-        item.childItems.append(.init(title: "Untitled Child"))
+        item.childItems.addChild(.init(title: "Untitled Child"))
         withAnimation(.easeInOut(duration: 0.2)) {
             expanded = true
+        }
+    }
+}
+
+struct TableRowOutlineGroup<Data: RandomAccessCollection & MutableCollection>: TableRowContent where Data.Element: Identifiable {
+    @Binding var root: Data
+    var children: WritableKeyPath<Data.Element, Data?>
+
+    init(root: Binding<Data>, children: WritableKeyPath<Data.Element, Data?>) {
+        self._root = root
+        self.children = children
+    }
+
+    var tableRowBody: some TableRowContent {
+        ForEach($root) { $item in
+            SingleRow(item: $item)
+        }
+    }
+
+    struct SingleRow: TableRowContent {
+        @Binding var item: Data.Element
+        @State var isExpanded: Bool = false
+
+        var tableRowBody: some TableRowContent {
+            DisclosureTableRow($item, isExpanded: $isExpanded) {
+                TableRow($item)
+            }
         }
     }
 }
