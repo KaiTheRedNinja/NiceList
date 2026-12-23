@@ -10,7 +10,22 @@ import SwiftUI
 struct CheckListCreateView: View {
     @Binding var checkList: CheckList
 
+    @State var editing: Bool = false
+
     var body: some View {
+        Table(of: Binding<CheckItem>.self) {
+            TableColumn("Name") { $item in
+                TextField("Checklist Item", text: $item.title)
+                    .textFieldStyle(.roundedBorder)
+            }
+        } rows: {
+            ForEach($checkList.items) { $topLevelItem in
+                OutlineGroup($topLevelItem, children: \.childItems) { $item in
+                    TableRow($item)
+                }
+            }
+        }
+
         List {
             Section {
                 ForEach($checkList.items) { $item in
@@ -30,6 +45,14 @@ struct CheckListCreateView: View {
                 TextField("Checklist Name", text: $checkList.name)
                     .font(.title3)
                     .padding(.horizontal, 5)
+            }
+
+            ToolbarItem(placement: .primaryAction) {
+                Button {
+                    // start a checklist
+                } label: {
+                    Image(systemName: "checklist")
+                }
             }
         }
         .overlay(alignment: .bottom) {
