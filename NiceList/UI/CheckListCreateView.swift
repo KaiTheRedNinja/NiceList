@@ -10,18 +10,7 @@ import SwiftUI
 struct CheckListCreateView: View {
     @Binding var checkList: CheckList
 
-    @State var editing: Bool = false
-
     var body: some View {
-        Table(of: Binding<CheckItem>.self) {
-            TableColumn("Name") { $item in
-                TextField("Checklist Item", text: $item.title)
-                    .textFieldStyle(.roundedBorder)
-            }
-        } rows: {
-            TableRowOutlineGroup(root: $checkList.items, children: \.childItems)
-        }
-
         List {
             Section {
                 ForEach($checkList.items) { $item in
@@ -41,14 +30,6 @@ struct CheckListCreateView: View {
                 TextField("Checklist Name", text: $checkList.name)
                     .font(.title3)
                     .padding(.horizontal, 5)
-            }
-
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    // start a checklist
-                } label: {
-                    Image(systemName: "checklist")
-                }
             }
         }
         .overlay(alignment: .bottom) {
@@ -94,8 +75,8 @@ struct CheckListItemView: View {
                 .foregroundStyle(Color.accentColor)
                 .opacity(hovering ? 1 : 0)
                 .overlay {
-                    if !hovering && (item.childItems?.count ?? 0) > 0 {
-                        Text("\(item.childItems!.count)")
+                    if !hovering && item.childItems.count > 0 {
+                        Text("\(item.childItems.count)")
                             .minimumScaleFactor(0.5)
                     }
                 }
@@ -108,7 +89,7 @@ struct CheckListItemView: View {
                         expanded.toggle()
                     }
                 }
-                .opacity((item.childItems?.isEmpty ?? true) ? 0 : 1)
+                .opacity(item.childItems.isEmpty ? 0 : 1)
         }
         .listRowSeparator(.hidden)
         .onHover(perform: { hovering = $0 })
@@ -117,7 +98,7 @@ struct CheckListItemView: View {
                 delete()
             }
         }
-        .onAppear { expanded = item.hasChildren }
+        .onAppear { expanded = !item.childItems.isEmpty }
 
         if expanded {
             ForEach($item.childItems) { $child in
@@ -131,36 +112,9 @@ struct CheckListItemView: View {
     }
 
     func newChildElement() {
-        item.childItems.addChild(.init(title: "Untitled Child"))
+        item.childItems.append(.init(title: "Untitled Child"))
         withAnimation(.easeInOut(duration: 0.2)) {
             expanded = true
-        }
-    }
-}
-
-struct TableRowOutlineGroup<Data: RandomAccessCollection & MutableCollection>: TableRowContent where Data.Element: Identifiable {
-    @Binding var root: Data
-    var children: WritableKeyPath<Data.Element, Data?>
-
-    init(root: Binding<Data>, children: WritableKeyPath<Data.Element, Data?>) {
-        self._root = root
-        self.children = children
-    }
-
-    var tableRowBody: some TableRowContent {
-        ForEach($root) { $item in
-            SingleRow(item: $item)
-        }
-    }
-
-    struct SingleRow: TableRowContent {
-        @Binding var item: Data.Element
-        @State var isExpanded: Bool = false
-
-        var tableRowBody: some TableRowContent {
-            DisclosureTableRow($item, isExpanded: $isExpanded) {
-                TableRow($item)
-            }
         }
     }
 }

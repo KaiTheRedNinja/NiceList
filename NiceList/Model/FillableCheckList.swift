@@ -26,10 +26,7 @@ struct FillableCheckList: Hashable {
                 var itemCopy = item
                 itemCopy.completed = filled.checks[currIndex]
                 currIndex += 1
-                if var childItems = itemCopy.childItems {
-                    reindex(items: &childItems)
-                    itemCopy.childItems = childItems
-                }
+                reindex(items: &itemCopy.childItems)
                 items[index] = itemCopy
             }
         }
@@ -42,7 +39,7 @@ struct FillableCheckList: Hashable {
         guard !template.items.isEmpty else { return .init(fillDate: .now, checks: []) }
         var queue: [CheckItem] = template.items
         var cursor: Int = 0
-        while cursor < queue.count { queue.append(contentsOf: queue[cursor].childItems ?? []); cursor += 1 }
+        while cursor < queue.count { queue.append(contentsOf: queue[cursor].childItems); cursor += 1 }
 
         return .init(fillDate: .now, checks: queue.map { $0.completed })
     }
