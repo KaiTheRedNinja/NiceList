@@ -13,6 +13,11 @@ struct CheckListCreateView: View {
     var body: some View {
         List {
             Section {
+                // header
+                HStack {
+                    Text("Name")
+                }
+
                 ForEach($checkList.items) { $item in
                     CheckListItemView(
                         item: $item,
@@ -116,5 +121,121 @@ struct CheckListItemView: View {
         withAnimation(.easeInOut(duration: 0.2)) {
             expanded = true
         }
+    }
+}
+
+struct CheckListTableView: NSViewRepresentable {
+    typealias NSViewType = NSOutlineView
+
+    @Binding var checkList: CheckList
+
+    class Coordinator: NSObject, NSOutlineViewDelegate, NSOutlineViewDataSource {
+        var checkList: Binding<CheckList>
+
+        init(checkList: Binding<CheckList>) {
+            self.checkList = checkList
+        }
+
+        func outlineView(_ outlineView: NSOutlineView, numberOfChildrenOfItem item: Any?) -> Int {
+            if item == nil {
+                // return top-level values
+                return checkList.wrappedValue.items.count
+            }
+            guard let item = item as? Binding<CheckItem> else { return 0 }
+            return item.wrappedValue.childItems.count
+        }
+        func outlineView(_ outlineView: NSOutlineView, child index: Int, ofItem item: Any?) -> Any {
+            if item == nil {
+                // return top-level values
+                return checkList.items[index]
+            }
+            guard let item = item as? Binding<CheckItem> else { return "" } // give up
+            return item.childItems[index]
+        }
+        func outlineView(_ outlineView: NSOutlineView, isItemExpandable item: Any) -> Bool {
+            guard let item = item as? Binding<CheckItem> else { return false }
+            return item.wrappedValue.childItems.isEmpty
+        }
+        func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
+            guard let tableColumn, let item = item as? Binding<CheckItem> else { return nil }
+            if tableColumn.identifier.rawValue == "name" {
+                let field = BindingTextField(stringBinding: item.title)
+                return field
+            } else if tableColumn.identifier.rawValue == "isChecked" {
+                let check = BindingCheckbox(isOn: item.completed)
+                return check
+            }
+
+            return nil
+        }
+    }
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(checkList: $checkList)
+    }
+
+    func makeNSView(context: Context) -> NSOutlineView {
+        let view = NSOutlineView()
+        let checkedColumn = NSTableColumn()
+        checkedColumn.title = "Checked"
+        checkedColumn.identifier = .init("isChecked")
+        let nameColumn = NSTableColumn()
+        nameColumn.title = "Name"
+        nameColumn.identifier = .init("name")
+        view.addTableColumn(checkedColumn)
+        view.addTableColumn(nameColumn)
+        view.delegate = context.coordinator
+        view.dataSource = context.coordinator
+        return view
+    }
+
+    func updateNSView(_ nsView: NSOutlineView, context: Context) {
+        // dunno what to do here
+    }
+}
+
+class BindingTextField: NSTextField, NSTextFieldDelegate {
+    var stringBinding: Binding<String>
+
+    override var stringValue: String {
+        get { stringBinding.wrappedValue }
+        set { stringBinding.wrappedValue = newValue }
+    }
+    override var delegate: (any NSTextFieldDelegate)? {
+        get { self }
+        set {}
+    }
+
+    init(stringBinding: Binding<String>) {
+        self.stringBinding = stringBinding
+        super.init(frame: .zero)
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func textDidChange(_ notification: Notification) {
+        stringBinding.wrappedValue = self.stringValue
+    }
+}
+
+class BindingCheckbox: NSButton {
+    var boolBinding: Binding<Bool>
+
+    init(isOn: Binding<Bool>) {
+        boolBinding = isOn
+        super.init(frame: .zero)
+        setButtonType(.switch)
+        self.action = #selector(onPress)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    @objc
+    func onPress() {
+        boolBinding.wrappedValue = self.state == .on
     }
 }
