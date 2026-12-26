@@ -5,6 +5,8 @@
 //  Created by Kai Quan Tay on 23/12/26.
 //
 
+/*
+
 import Foundation
 
 class CheckListContainer: Identifiable, Codable {
@@ -19,3 +21,4 @@ class CheckListContainer: Identifiable, Codable {
 
     func createFillable() -> FillableCheckList { .init(fillDate: .now, template: template) }
 }
+*/

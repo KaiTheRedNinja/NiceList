@@ -5,6 +5,7 @@
 //  Created by Kai Quan Tay on 23/12/26.
 //
 
+/*
 import SwiftUI
 
 struct FillableCheckList: Hashable {
@@ -49,3 +50,4 @@ struct FilledCheckList: Codable {
     var fillDate: Date
     var checks: [Bool]
 }
+*/

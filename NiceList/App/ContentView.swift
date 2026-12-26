@@ -2,6 +2,13 @@ import SwiftUI
 import Playgrounds
 
 struct ContentView: View {
+    var body: some View {
+        Text("ARGHHHH")
+    }
+}
+
+/*
+struct ContentView: View {
     @State var manager: CheckListManager = .init()
 
     @State var selectedChecklistID: MainPage?
@@ -91,3 +98,4 @@ extension Collection {
         self.firstIndex(where: { $0[keyPath: keyPath] == value })
     }
 }
+*/

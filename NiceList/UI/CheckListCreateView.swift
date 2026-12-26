@@ -5,54 +5,57 @@
 //  Created by Kai Quan Tay on 21/12/26.
 //
 
+/*
 import SwiftUI
 
 struct CheckListCreateView: View {
     @Binding var checkList: CheckList
 
     var body: some View {
-        List {
-            Section {
-                // header
+//        List {
+//            Section {
+//                // header
+//                HStack {
+//                    Text("Name")
+//                }
+//
+//                ForEach($checkList.items) { $item in
+//                    CheckListItemView(
+//                        item: $item,
+//                        delete: { checkList.items.removeAll(where: { $0.id == item.id }) },
+//                        depth: 0
+//                    )
+//                }
+//            }
+//        }
+//        .listStyle(.inset)
+//        .alternatingRowBackgrounds()
+        CheckListTableView(checkList: $checkList)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .toolbar(removing: .title)
+            .toolbar {
+                ToolbarItem(placement: .navigation) {
+                    TextField("Checklist Name", text: $checkList.name)
+                        .font(.title3)
+                        .padding(.horizontal, 5)
+                }
+            }
+            .overlay(alignment: .bottom) {
                 HStack {
-                    Text("Name")
-                }
+                    Spacer()
 
-                ForEach($checkList.items) { $item in
-                    CheckListItemView(
-                        item: $item,
-                        delete: { checkList.items.removeAll(where: { $0.id == item.id }) },
-                        depth: 0
-                    )
+                    Button {
+                        checkList.items.append(.init(title: "Untitled Item"))
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                }
+                .padding(5)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background {
+                    Rectangle().fill(.regularMaterial)
                 }
             }
-        }
-        .listStyle(.inset)
-        .alternatingRowBackgrounds()
-        .toolbar(removing: .title)
-        .toolbar {
-            ToolbarItem(placement: .navigation) {
-                TextField("Checklist Name", text: $checkList.name)
-                    .font(.title3)
-                    .padding(.horizontal, 5)
-            }
-        }
-        .overlay(alignment: .bottom) {
-            HStack {
-                Spacer()
-
-                Button {
-                    checkList.items.append(.init(title: "Untitled Item"))
-                } label: {
-                    Image(systemName: "plus")
-                }
-            }
-            .padding(5)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                Rectangle().fill(.regularMaterial)
-            }
-        }
     }
 }
 
@@ -125,7 +128,7 @@ struct CheckListItemView: View {
 }
 
 struct CheckListTableView: NSViewRepresentable {
-    typealias NSViewType = NSOutlineView
+    typealias NSViewType = NSScrollView
 
     @Binding var checkList: CheckList
 
@@ -154,7 +157,7 @@ struct CheckListTableView: NSViewRepresentable {
         }
         func outlineView(_ outlineView: NSOutlineView, isItemExpandable item: Any) -> Bool {
             guard let item = item as? Binding<CheckItem> else { return false }
-            return item.wrappedValue.childItems.isEmpty
+            return !item.wrappedValue.childItems.isEmpty
         }
         func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
             guard let tableColumn, let item = item as? Binding<CheckItem> else { return nil }
@@ -174,8 +177,13 @@ struct CheckListTableView: NSViewRepresentable {
         Coordinator(checkList: $checkList)
     }
 
-    func makeNSView(context: Context) -> NSOutlineView {
+    func makeNSView(context: Context) -> NSScrollView {
+        let scrollView = NSScrollView()
         let view = NSOutlineView()
+        scrollView.documentView = view
+        view.style = .inset
+        view.usesAlternatingRowBackgroundColors = true
+
         let checkedColumn = NSTableColumn()
         checkedColumn.title = "Checked"
         checkedColumn.identifier = .init("isChecked")
@@ -184,13 +192,17 @@ struct CheckListTableView: NSViewRepresentable {
         nameColumn.identifier = .init("name")
         view.addTableColumn(checkedColumn)
         view.addTableColumn(nameColumn)
+
         view.delegate = context.coordinator
         view.dataSource = context.coordinator
-        return view
+        view.reloadItem(nil)
+        return scrollView
     }
 
-    func updateNSView(_ nsView: NSOutlineView, context: Context) {
-        // dunno what to do here
+    func updateNSView(_ nsView: NSScrollView, context: Context) {
+        guard let view = nsView.documentView as? NSOutlineView else { return }
+        context.coordinator.checkList = $checkList
+        view.reloadData()
     }
 }
 
@@ -215,8 +227,12 @@ class BindingTextField: NSTextField, NSTextFieldDelegate {
         fatalError("init(coder:) has not been implemented")
     }
 
-    override func textDidChange(_ notification: Notification) {
+    override func textDidEndEditing(_ notification: Notification) {
         stringBinding.wrappedValue = self.stringValue
+    }
+
+    override func textDidChange(_ notification: Notification) {
+//        stringBinding.wrappedValue = self.stringValue
     }
 }
 
@@ -228,6 +244,8 @@ class BindingCheckbox: NSButton {
         super.init(frame: .zero)
         setButtonType(.switch)
         self.action = #selector(onPress)
+        self.target = self
+        self.title = ""
     }
 
     required init?(coder: NSCoder) {
@@ -239,3 +257,4 @@ class BindingCheckbox: NSButton {
         boolBinding.wrappedValue = self.state == .on
     }
 }
+*/

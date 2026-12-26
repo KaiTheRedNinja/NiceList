@@ -5,6 +5,7 @@
 //  Created by Kai Quan Tay on 21/12/26.
 //
 
+/*
 import Foundation
 
 struct CheckList: Identifiable, Codable, Hashable {
@@ -44,9 +45,6 @@ struct CheckList: Identifiable, Codable, Hashable {
     ])
 }
 
-
-
-
 struct CheckItem: Identifiable, Codable, ExpressibleByStringLiteral, Hashable {
     typealias StringLiteralType = String
 
@@ -78,3 +76,4 @@ struct CheckItem: Identifiable, Codable, ExpressibleByStringLiteral, Hashable {
         self.childItems = []
     }
 }
+*/
