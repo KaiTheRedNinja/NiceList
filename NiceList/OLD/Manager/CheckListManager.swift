@@ -5,8 +5,9 @@
 //  Created by Kai Quan Tay on 21/12/26.
 //
 
-/*
 import SwiftUI
+
+/*
 
 @Observable
 class CheckListManager {
@@ -35,6 +36,7 @@ class CheckListManager {
         return empty.id
     }
 }
+*/
 
 enum FileSystem {
     static func read<T: Decodable>(_: T.Type = T.self, from path: String) throws -> T {
@@ -65,4 +67,3 @@ enum FileSystem {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
     }
 }
-*/
