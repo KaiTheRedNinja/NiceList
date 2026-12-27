@@ -15,10 +15,11 @@ This is a project for Hack Club's Terra, the theme was "Festive" so its a Santa 
 
 ## TODO
 (this is a todo list, not a checklist, bc im adding items as i think of them and i dont need to do these again)
-- [ ] Basic CRUD operations on checklists
-- [ ] Basic CRUD operations on check items
+- [x] Basic CRUD operations on checklists
+- [x] Basic CRUD operations on check items
 - [ ] Nesting check items
 - [ ] Conditional check items (this OR that)
-- [ ] File system persistence
-- [ ] Sharing checklist templates
-- [ ] Sharing a filled checklist
+- [x] File system persistence
+- [x] Sharing checklist templates
+- [x] Sharing a filled checklist
+- [ ] Importing shared checklists templates/filled checklists
