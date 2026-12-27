@@ -98,7 +98,7 @@ struct ContentView: View {
         }
         .onAppear {
             manager.load()
-            if let first = manager.containers.first { selectedChecklistID = first.id }
+            if let last = manager.containers.last { selectedChecklistID = last.id }
         }
         .onDisappear {
             // save every few sec/mins

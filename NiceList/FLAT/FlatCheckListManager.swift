@@ -20,6 +20,24 @@ class FlatCheckListManager {
             self.containers = try FileSystem.read(from: "containers.json")
         } catch {
             print("Could not load container: \(error)")
+
+            self.containers = [
+                .init(template: .init(name: "Diving Checklist", items: [
+                    "Tank mouth was dried",
+                    "Regulator attached onto tank",
+                    "Primary and secondary air supply are on right hand side of BCD",
+                    "Secondary air supply cable tucked into pocket of BCD",
+                    "Gas pressure gauge tucked into waist strap of BCD",
+                    "One cable securely plugged into BCD inflation valve",
+                    "Tank pressure is around 200",
+                    "When gas tank opened, you do NOT hear any hissing sounds",
+                    "The gas does not smell or taste like anything",
+                    "When breathing, the dial on the gas pressure gauge does NOT move",
+                    "Safety loop attached to tank UNDER the regulator",
+                    "Tank strap attached 6-8cm under the label of the tank",
+                    "Side, waist, and chest straps all work"
+                ]))
+            ]
         }
     }
 
