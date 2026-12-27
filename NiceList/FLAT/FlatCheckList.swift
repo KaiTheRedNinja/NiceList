@@ -12,6 +12,13 @@ struct FlatCheckList: Hashable, Identifiable, Codable {
 
     var name: String
     var items: [FlatCheckListItem]
+
+    func asMarkdownString() -> String {
+        """
+        Checklist ID: \(id)
+        \(items.map { " -[\($0.isComplete ? "x": " ")] \($0.title)" }.joined(separator: "\n"))
+        """
+    }
 }
 
 struct FlatCheckListItem: Hashable, Identifiable, Codable, ExpressibleByStringLiteral {
@@ -45,4 +52,15 @@ struct FillableFlatCheckList: Hashable, Identifiable, Codable {
     var id: UUID { instanceId}
 
     var template: FlatCheckList // for reference
+
+    func asMarkdownString() -> String {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .long
+        formatter.timeStyle = .medium
+        return """
+        Filled date: \(formatter.string(from: fillDate))
+        Instance ID: \(instanceId)
+        \(template.asMarkdownString())
+        """
+    }
 }
