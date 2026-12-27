@@ -36,5 +36,13 @@ struct FlatCheckListContainer: Hashable, Identifiable, Codable {
     var id: UUID { template.id }
 
     var template: FlatCheckList
-    var fillouts: [FlatCheckList] = []
+    var fillouts: [FillableFlatCheckList] = []
+}
+
+struct FillableFlatCheckList: Hashable, Identifiable, Codable {
+    var fillDate: Date
+    var instanceId: UUID = .init()
+    var id: UUID { instanceId}
+
+    var template: FlatCheckList // for reference
 }
