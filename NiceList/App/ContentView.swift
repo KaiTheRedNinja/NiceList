@@ -7,6 +7,7 @@ struct ContentView: View {
     @State var manager: FlatCheckListManager = .init()
 
     @State var selectedChecklistID: FlatCheckList.ID?
+    @State var selectedChecklistFillID: FillableFlatCheckList.ID?
 
     @State var saveTask: Task<Void, Never>?
 
@@ -14,7 +15,7 @@ struct ContentView: View {
         NavigationSplitView {
             List(selection: $selectedChecklistID) {
                 Section {
-                    ForEach(manager.containers) { container in
+                    ForEach(manager.containers.reversed()) { container in
                         HStack {
                             Text(container.template.name)
                             Spacer()
@@ -39,16 +40,52 @@ struct ContentView: View {
                 }
                 .padding(10)
             }
-        } detail: {
+        } content: {
             if let selectedChecklistID {
                 if let index = manager.containers.firstIndex(\.id, eq: selectedChecklistID) {
-                    FlatCheckListView(checkList: $manager.containers[index].template)
+                    FlatCheckListView(
+                        checkList: $manager.containers[index].template,
+                        filloutId: selectedChecklistFillID
+                    )
                 } else {
                     Text("Could not find checklist")
                 }
             } else {
-                Text("Select a checklist")
+                Text("Please select a checklist")
             }
+        } detail: {
+            Group {
+                if let selectedChecklistID {
+                    if let container = manager.containers.first(\.id, eq: selectedChecklistID) {
+                        List(selection: $selectedChecklistFillID) {
+                            // list of the available items
+                            ForEach(container.fillouts.reversed()) { fillout in
+                                HStack {
+                                    Text(fillout.fillDate.formatted())
+                                    Spacer()
+                                    Text("\(fillout.template.completedItems)")
+                                }
+                                .tag(fillout.instanceId)
+                            }
+                        }
+                        .overlay(alignment: .bottom) {
+                            Button {
+                                selectedChecklistFillID = manager.createBlankFillout(forCheckListId: selectedChecklistID)
+                            } label: {
+                                Image(systemName: "plus")
+                                    .frame(minWidth: 30, maxWidth: .infinity)
+                                    .frame(height: 30)
+                            }
+                            .padding(10)
+                        }
+                    } else {
+                        Text("Could not find checklist")
+                    }
+                } else {
+                    Text("Please select a checklist")
+                }
+            }
+            .frame(maxWidth: 250)
         }
         .onAppear {
             manager.load()
@@ -57,6 +94,14 @@ struct ContentView: View {
         .onDisappear {
             // save every few sec/mins
             manager.save()
+        }
+        .onChange(of: selectedChecklistID) { oldValue, newValue in
+            if newValue == nil {
+                selectedChecklistFillID = nil
+            } else if newValue != oldValue {
+                // consider selecting the first fill instead?
+                selectedChecklistFillID = nil
+            }
         }
         .onChange(of: manager.containers) { _, _ in
             saveTask?.cancel()
@@ -74,8 +119,6 @@ struct ContentView: View {
         }
     }
 }
-
-
 
 extension ForEach {
     public init<Aux: RandomAccessCollection>(

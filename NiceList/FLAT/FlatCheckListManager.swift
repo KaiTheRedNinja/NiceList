@@ -40,4 +40,12 @@ class FlatCheckListManager {
         containers.append(container)
         return empty.id
     }
+
+    func createBlankFillout(forCheckListId checkListId: FlatCheckList.ID) -> FillableFlatCheckList.ID? {
+        guard let index = containers.firstIndex(\.id, eq: checkListId) else { return nil }
+
+        let blank = FillableFlatCheckList(fillDate: .now, template: containers[index].template)
+        containers[index].fillouts.append(blank)
+        return blank.id
+    }
 }

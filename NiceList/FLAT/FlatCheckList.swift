@@ -13,6 +13,8 @@ struct FlatCheckList: Hashable, Identifiable, Codable {
     var name: String
     var items: [FlatCheckListItem]
 
+    var completedItems: Int { items.count { $0.isComplete } }
+
     func asMarkdownString() -> String {
         """
         Checklist ID: \(id)
@@ -54,13 +56,20 @@ struct FillableFlatCheckList: Hashable, Identifiable, Codable {
     var template: FlatCheckList // for reference
 
     func asMarkdownString() -> String {
-        let formatter = DateFormatter()
-        formatter.dateStyle = .long
-        formatter.timeStyle = .medium
-        return """
-        Filled date: \(formatter.string(from: fillDate))
+        """
+        Filled date: \(fillDate.formatted())
         Instance ID: \(instanceId)
         \(template.asMarkdownString())
         """
+    }
+}
+
+extension Date {
+    func formatted(dateStyle: DateFormatter.Style = .long, timeStyle: DateFormatter.Style = .medium) -> String {
+        let formatter = DateFormatter()
+        formatter.dateStyle = dateStyle
+        formatter.timeStyle = timeStyle
+
+        return formatter.string(from: self)
     }
 }

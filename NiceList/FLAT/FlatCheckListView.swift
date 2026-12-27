@@ -9,10 +9,15 @@ import SwiftUI
 
 struct FlatCheckListView: View {
     @Binding var checkList: FlatCheckList
+    var filloutId: FillableFlatCheckList.ID?
 
     var body: some View {
         List {
             Section {
+                if let filloutId {
+                    Text(filloutId.uuidString)
+                }
+
                 // header
                 HStack(spacing: 5) {
                     Text("Done?")
