@@ -12,20 +12,16 @@ struct ContentView: View {
 
     var body: some View {
         NavigationSplitView {
-            List {
+            List(selection: $selectedChecklistID) {
                 Section {
                     ForEach(manager.containers) { container in
-                        Button {
-                            selectedChecklistID = container.id
-                        } label: {
-                            HStack {
-                                Text(container.template.name)
-                                Spacer()
-                                Text("\(container.fillouts.count)")
-                                    .foregroundStyle(.secondary)
-                            }
+                        HStack {
+                            Text(container.template.name)
+                            Spacer()
+                            Text("\(container.fillouts.count)")
+                                .foregroundStyle(.secondary)
                         }
-                        .buttonStyle(.plain)
+                        .tag(container.id)
                     }
 
                     if manager.containers.isEmpty {
