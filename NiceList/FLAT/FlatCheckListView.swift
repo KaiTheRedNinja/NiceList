@@ -100,3 +100,33 @@ struct FlatCheckListItemView: View {
         }
     }
 }
+
+struct FlatCheckListFilloutSelector: View {
+    @Binding var selectedChecklistFillID: FillableFlatCheckList.ID?
+    var manager: FlatCheckListManager
+    var container: FlatCheckListContainer
+
+    var body: some View {
+        List(selection: $selectedChecklistFillID) {
+            // list of the available items
+            ForEach(container.fillouts.reversed()) { fillout in
+                HStack {
+                    Text(fillout.fillDate.formatted())
+                    Spacer()
+                    Text("\(fillout.template.completedItems)")
+                }
+                .tag(fillout.instanceId)
+            }
+        }
+        .overlay(alignment: .bottom) {
+            Button {
+                selectedChecklistFillID = manager.createBlankFillout(forCheckListId: container.id)
+            } label: {
+                Image(systemName: "plus")
+                    .frame(minWidth: 30, maxWidth: .infinity)
+                    .frame(height: 30)
+            }
+            .padding(10)
+        }
+    }
+}

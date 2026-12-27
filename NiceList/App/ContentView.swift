@@ -57,27 +57,11 @@ struct ContentView: View {
             Group {
                 if let selectedChecklistID {
                     if let container = manager.containers.first(\.id, eq: selectedChecklistID) {
-                        List(selection: $selectedChecklistFillID) {
-                            // list of the available items
-                            ForEach(container.fillouts.reversed()) { fillout in
-                                HStack {
-                                    Text(fillout.fillDate.formatted())
-                                    Spacer()
-                                    Text("\(fillout.template.completedItems)")
-                                }
-                                .tag(fillout.instanceId)
-                            }
-                        }
-                        .overlay(alignment: .bottom) {
-                            Button {
-                                selectedChecklistFillID = manager.createBlankFillout(forCheckListId: selectedChecklistID)
-                            } label: {
-                                Image(systemName: "plus")
-                                    .frame(minWidth: 30, maxWidth: .infinity)
-                                    .frame(height: 30)
-                            }
-                            .padding(10)
-                        }
+                        FlatCheckListFilloutSelector(
+                            selectedChecklistFillID: $selectedChecklistFillID,
+                            manager: manager,
+                            container: container
+                        )
                     } else {
                         Text("Could not find checklist")
                     }
