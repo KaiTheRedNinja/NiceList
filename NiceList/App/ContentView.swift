@@ -94,7 +94,7 @@ struct ContentView: View {
                     Text("Please select a checklist")
                 }
             }
-            .frame(maxWidth: 250)
+            .navigationSplitViewColumnWidth(min: 150, ideal: 200, max: 250)
         }
         .onAppear {
             manager.load()
