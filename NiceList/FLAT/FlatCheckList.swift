@@ -18,6 +18,7 @@ struct FlatCheckList: Hashable, Identifiable, Codable {
     func asMarkdownString() -> String {
         """
         Checklist ID: \(id)
+        Checklist Name: \(name)
         \(items.map { " -[\($0.isComplete ? "x": " ")] \($0.title)" }.joined(separator: "\n"))
         """
     }

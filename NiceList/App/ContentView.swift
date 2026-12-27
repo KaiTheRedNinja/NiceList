@@ -22,6 +22,12 @@ struct ContentView: View {
                             Text("\(container.fillouts.count)")
                                 .foregroundStyle(.secondary)
                         }
+                        .contextMenu {
+                            Button("Copy as Markdown") {
+                                NSPasteboard.general.clearContents()
+                                NSPasteboard.general.setString(container.template.asMarkdownString(), forType: .string)
+                            }
+                        }
                         .tag(container.id)
                     }
 
@@ -34,7 +40,7 @@ struct ContentView: View {
                 Button {
                     selectedChecklistID = manager.createEmptyChecklist()
                 } label: {
-                    Image(systemName: "plus")
+                    Text("New Checklist")
                         .frame(minWidth: 30, maxWidth: .infinity)
                         .frame(height: 30)
                 }
@@ -48,13 +54,23 @@ struct ContentView: View {
                        let filloutIndex = manager.containers[containerIndex].fillouts.firstIndex(\.id, eq: selectedChecklistFillID) {
                         FlatCheckListView(
                             checkList: $manager.containers[containerIndex].fillouts[filloutIndex].template,
-                            editMode: .fillable
+                            editMode: .fillable,
+                            copyChecklist: {
+                                self.selectedChecklistID = manager.copyChecklist(manager.containers[containerIndex].template)
+                            },
+                            resetChecklist: { manager.resetChecklist(id: selectedChecklistID) }
                         )
+                        .id(selectedChecklistFillID)
                     } else {
                         FlatCheckListView(
                             checkList: $manager.containers[containerIndex].template,
-                            editMode: manager.containers[containerIndex].fillouts.isEmpty ? .editible : .locked
+                            editMode: manager.containers[containerIndex].fillouts.isEmpty ? .editible : .locked,
+                            copyChecklist: {
+                                self.selectedChecklistID = manager.copyChecklist(manager.containers[containerIndex].template)
+                            },
+                            resetChecklist: { manager.resetChecklist(id: selectedChecklistID) }
                         )
+                        .id(selectedChecklistID)
                     }
                 } else {
                     Text("Could not find checklist")

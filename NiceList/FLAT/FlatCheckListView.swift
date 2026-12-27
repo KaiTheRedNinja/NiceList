@@ -19,6 +19,10 @@ enum EditMode {
 struct FlatCheckListView: View {
     @Binding var checkList: FlatCheckList
     var editMode: EditMode
+    var copyChecklist: () -> Void
+    var resetChecklist: () -> Void
+
+    @State private var showEditModal: Bool = false
 
     var body: some View {
         List {
@@ -58,6 +62,17 @@ struct FlatCheckListView: View {
                     .font(.title3)
                     .padding(.horizontal, 5)
             }
+
+            ToolbarItem(placement: .primaryAction) {
+                Button {
+                    if editMode != .editible {
+                        showEditModal = true
+                    }
+                } label: {
+                    Image(systemName: "pencil")
+                }
+                .glassEffect(editMode == .editible ? .regular.tint(.accentColor) : .regular)
+            }
         }
         .overlay(alignment: .bottom) {
             HStack {
@@ -73,6 +88,14 @@ struct FlatCheckListView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
                 Rectangle().fill(.regularMaterial)
+            }
+        }
+        .alert("You cannot edit a checklist that has been filled out", isPresented: $showEditModal) {
+            Button("Create and Edit a Copy") {
+                copyChecklist()
+            }
+            Button("Remove all filled instances", role: .destructive) {
+                resetChecklist()
             }
         }
     }
@@ -139,20 +162,28 @@ struct FlatCheckListFilloutSelector: View {
     var body: some View {
         List(selection: $selectedChecklistFillID) {
             // list of the available items
-            ForEach(container.fillouts.reversed()) { fillout in
-                HStack {
-                    Text(fillout.fillDate.formatted())
-                    Spacer()
-                    Text("\(fillout.template.completedItems)")
+            Section("Filled Checklists") {
+                ForEach(container.fillouts.reversed()) { fillout in
+                    HStack {
+                        Text(fillout.fillDate.formatted())
+                        Spacer()
+                        Text("\(fillout.template.completedItems)/\(fillout.template.items.count)")
+                    }
+                    .tag(fillout.instanceId)
+                    .contextMenu {
+                        Button("Copy as Markdown") {
+                            NSPasteboard.general.clearContents()
+                            NSPasteboard.general.setString(fillout.asMarkdownString(), forType: .string)
+                        }
+                    }
                 }
-                .tag(fillout.instanceId)
             }
         }
         .overlay(alignment: .bottom) {
             Button {
                 selectedChecklistFillID = manager.createBlankFillout(forCheckListId: container.id)
             } label: {
-                Image(systemName: "plus")
+                Text("New Filled Instance")
                     .frame(minWidth: 30, maxWidth: .infinity)
                     .frame(height: 30)
             }

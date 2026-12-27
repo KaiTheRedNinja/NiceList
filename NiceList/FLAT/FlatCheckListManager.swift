@@ -41,6 +41,20 @@ class FlatCheckListManager {
         return empty.id
     }
 
+    func copyChecklist(_ checklist: FlatCheckList) -> FlatCheckList.ID {
+        var copy = checklist
+        copy.id = .init()
+        copy.name = "Copy of " + copy.name
+        let container = FlatCheckListContainer(template: copy)
+        containers.append(container)
+        return copy.id
+    }
+
+    func resetChecklist(id checkListId: FlatCheckList.ID) {
+        guard let index = containers.firstIndex(\.id, eq: checkListId) else { return }
+        containers[index].fillouts = []
+    }
+
     func createBlankFillout(forCheckListId checkListId: FlatCheckList.ID) -> FillableFlatCheckList.ID? {
         guard let index = containers.firstIndex(\.id, eq: checkListId) else { return nil }
 
