@@ -7,22 +7,29 @@
 
 import SwiftUI
 
+enum EditMode {
+    /// The checklist can be edited, but not filled out
+    case editible
+    /// The checklist can be filled out, but not edited
+    case fillable
+    /// The checklist cannot be edited or filled out
+    case locked
+}
+
 struct FlatCheckListView: View {
     @Binding var checkList: FlatCheckList
-    var filloutId: FillableFlatCheckList.ID?
+    var editMode: EditMode
 
     var body: some View {
         List {
             Section {
-                if let filloutId {
-                    Text(filloutId.uuidString)
-                }
-
                 // header
                 HStack(spacing: 5) {
-                    Text("Done?")
-                        .frame(width: doneWidth, alignment: .center)
-                    Divider()
+                    if editMode == .fillable {
+                        Text("Done?")
+                            .frame(width: doneWidth, alignment: .center)
+                        Divider()
+                    }
                     Text("Checklist Item")
 
                     Spacer()
@@ -32,6 +39,7 @@ struct FlatCheckListView: View {
                 ForEach($checkList.items) { $item in
                     FlatCheckListItemView(
                         item: $item,
+                        editMode: editMode,
                         delete: { checkList.items.removeAll(where: { $0.id == item.id }) },
                         newItemUnder: {
                             guard let index = checkList.items.firstIndex(of: item) else { return }
@@ -73,29 +81,51 @@ struct FlatCheckListView: View {
 struct FlatCheckListItemView: View {
     @State var hovering: Bool = false
     @Binding var item: FlatCheckListItem
+    var editMode: EditMode
     var delete: () -> Void
     var newItemUnder: () -> Void
 
     var body: some View {
         HStack(spacing: 5) {
-            Image(systemName: "app.fill")
-                .foregroundStyle(.secondary)
-                .frame(width: doneWidth, alignment: .center)
-            Divider()
-            TextField("Checklist Item", text: $item.title)
-                .textFieldStyle(.roundedBorder)
+            if editMode == .fillable {
+                Button {
+                    withAnimation {
+                        item.isComplete.toggle()
+                    }
+                } label: {
+                    Image(systemName: item.isComplete ? "checkmark.app.fill" : "app")
+                        .contentTransition(.symbolEffect)
+                        .foregroundStyle(.secondary)
+                        .frame(width: doneWidth, alignment: .center)
+                        .background {
+                            Color.white.opacity(0.001) // for the hitbox
+                        }
+                }
+                .buttonStyle(.plain)
+                Divider()
+            }
+            if editMode == .editible {
+                TextField("Checklist Item", text: $item.title)
+                    .textFieldStyle(.roundedBorder)
+            } else {
+                Text(item.title)
+            }
             Spacer()
 
-            Image(systemName: "plus")
-                .foregroundStyle(Color.accentColor)
-                .opacity(hovering ? 1 : 0)
-                .onTapGesture { newItemUnder() }
+            if editMode == .editible {
+                Image(systemName: "plus")
+                    .foregroundStyle(Color.accentColor)
+                    .opacity(hovering ? 1 : 0)
+                    .onTapGesture { newItemUnder() }
+            }
         }
         .listRowSeparator(.hidden)
         .onHover(perform: { hovering = $0 })
         .contextMenu {
-            Button("Delete") {
-                delete()
+            if editMode == .editible {
+                Button("Delete") {
+                    delete()
+                }
             }
         }
     }

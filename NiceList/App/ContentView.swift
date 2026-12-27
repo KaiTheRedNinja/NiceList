@@ -7,7 +7,7 @@ struct ContentView: View {
     @State var manager: FlatCheckListManager = .init()
 
     @State var selectedChecklistID: FlatCheckList.ID?
-    @State var selectedChecklistFillID: FillableFlatCheckList.ID?
+    @State var selectedChecklistFillIDs: [FlatCheckList.ID: FillableFlatCheckList.ID] = [:]
 
     @State var saveTask: Task<Void, Never>?
 
@@ -42,11 +42,20 @@ struct ContentView: View {
             }
         } content: {
             if let selectedChecklistID {
-                if let index = manager.containers.firstIndex(\.id, eq: selectedChecklistID) {
-                    FlatCheckListView(
-                        checkList: $manager.containers[index].template,
-                        filloutId: selectedChecklistFillID
-                    )
+                if let containerIndex = manager.containers.firstIndex(\.id, eq: selectedChecklistID) {
+                    // if we have a selected container, use it
+                    if let selectedChecklistFillID = selectedChecklistFillIDs[selectedChecklistID],
+                       let filloutIndex = manager.containers[containerIndex].fillouts.firstIndex(\.id, eq: selectedChecklistFillID) {
+                        FlatCheckListView(
+                            checkList: $manager.containers[containerIndex].fillouts[filloutIndex].template,
+                            editMode: .fillable
+                        )
+                    } else {
+                        FlatCheckListView(
+                            checkList: $manager.containers[containerIndex].template,
+                            editMode: manager.containers[containerIndex].fillouts.isEmpty ? .editible : .locked
+                        )
+                    }
                 } else {
                     Text("Could not find checklist")
                 }
@@ -58,7 +67,7 @@ struct ContentView: View {
                 if let selectedChecklistID {
                     if let container = manager.containers.first(\.id, eq: selectedChecklistID) {
                         FlatCheckListFilloutSelector(
-                            selectedChecklistFillID: $selectedChecklistFillID,
+                            selectedChecklistFillID: $selectedChecklistFillIDs[selectedChecklistID],
                             manager: manager,
                             container: container
                         )
@@ -80,12 +89,10 @@ struct ContentView: View {
             manager.save()
         }
         .onChange(of: selectedChecklistID) { oldValue, newValue in
-            if newValue == nil {
-                selectedChecklistFillID = nil
-            } else if newValue != oldValue {
-                // consider selecting the first fill instead?
-                selectedChecklistFillID = nil
-            }
+            guard let newValue, oldValue != newValue, selectedChecklistFillIDs[newValue] == nil else { return }
+            // select the first fillout for the current checklist
+            guard let checklist = manager.containers.first(\.id, eq: newValue), let last = checklist.fillouts.last else { return }
+            selectedChecklistFillIDs[newValue] = last.id
         }
         .onChange(of: manager.containers) { _, _ in
             saveTask?.cancel()
